@@ -128,7 +128,13 @@ namespace Floofbot
         {
             if (!string.IsNullOrWhiteSpace(message))
             {
-                await targetChannel.SendMessageAsync(message);
+                MessageReference replyReference = null;
+                if (Context.Message.Reference != null && targetChannel.Id == Context.Channel.Id)
+                {
+                    replyReference = new MessageReference(Context.Message.Reference.MessageId.Value);
+                }
+
+                await targetChannel.SendMessageAsync(message, messageReference: replyReference);
                 await Context.Channel.DeleteMessageAsync(Context.Message.Id);
             }
             else
@@ -145,7 +151,6 @@ namespace Floofbot
         {
             await EchoMessage(Context.Channel as ITextChannel, message);
         }
-
 
         [Command("serverinfo")]
         [Summary("Returns information about the current server")]
